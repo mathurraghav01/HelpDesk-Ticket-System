@@ -1,0 +1,19 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+  backend:
+    build: ./backend
+    environment:
+      MONGO_URI: mongodb://mongo:27017/helpdesk
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-real-deployments}
+      CLIENT_URL: http://localhost:8080
+      NODE_ENV: production
+    depends_on: [mongo]
+    ports: ["5000:5000"]
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes:
+  mongo-data:
